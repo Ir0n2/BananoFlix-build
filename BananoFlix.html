@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BananoFlix</title>
+
+  <!-- Google Font for blockbuster vibes -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bb-blue:#0046AD;
+      --bb-blue-dark:#002C6F;
+      --bb-yellow:#FFD400;
+      --bb-white:#FFFFFF;
+      --bb-black:#000000;
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0 2px, rgba(0,0,0,0.02) 2px 4px),
+        linear-gradient(180deg, var(--bb-blue) 0%, #06398f 100%);
+      color:var(--bb-white);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .wrap{
+      max-width: 880px;
+      margin: 2rem auto 4rem;
+      padding: 0 1rem;
+    }
+
+    .logo{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:.75rem;
+      margin-bottom:1.25rem;
+    }
+    .ticket{
+      background: var(--bb-yellow);
+      color: var(--bb-blue);
+      padding:.6rem 1rem;
+      border-radius: 6px;
+      border: 4px solid var(--bb-yellow);
+      outline: 3px solid var(--bb-blue);
+      font-family: 'Bebas Neue', Impact, sans-serif;
+      font-size: clamp(28px, 6vw, 44px);
+      letter-spacing: 2px;
+      text-shadow: 0 1px 0 rgba(255,255,255,.35);
+      transform: skew(-2deg);
+      white-space: nowrap;
+    }
+    .logo small{
+      font-size: .9rem;
+      opacity:.9;
+    }
+
+    .panel{
+      background: rgba(0,0,0,.25);
+      border: 3px solid var(--bb-yellow);
+      border-radius: 14px;
+      padding: 1rem;
+      box-shadow: 0 10px 20px rgba(0,0,0,.25);
+      margin-bottom: 1rem;
+    }
+
+    h3{
+      font-family: 'Bebas Neue', Impact, sans-serif;
+      letter-spacing:1px;
+      margin: .25rem 0 .75rem;
+      color: var(--bb-yellow);
+      font-size: 1.6rem;
+    }
+
+    label{ display:block; margin:.5rem 0 .25rem; font-weight:600; }
+    input, select, button{
+      width:100%;
+      padding:.7rem .8rem;
+      font-size:1rem;
+      border-radius:10px;
+      border:2px solid var(--bb-yellow);
+      background: var(--bb-blue-dark);
+      color: var(--bb-white);
+      outline: none;
+    }
+    input::placeholder{ color:#c7d6ff99; }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:.75rem;
+    }
+    @media(min-width:720px){
+      .row{ grid-template-columns: 1fr 1fr; }
+    }
+
+    .cta{
+      background: var(--bb-yellow);
+      color: var(--bb-black);
+      font-weight:900;
+      border: none;
+      cursor:pointer;
+      transition: transform .05s ease, box-shadow .15s ease;
+      text-transform: uppercase;
+      letter-spacing:.5px;
+    }
+    .cta:hover{ transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,.25); }
+    .cta:active{ transform: translateY(0); box-shadow:none; }
+
+    #episodeFields{ display:none; }
+
+    .grid{
+      margin-top:1rem;
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap:.75rem;
+    }
+
+    .card{
+      position:relative;
+      background: var(--bb-blue-dark);
+      border:3px solid var(--bb-yellow);
+      border-radius:16px;
+      padding:.75rem .65rem .9rem;
+      cursor:pointer;
+      transition: transform .08s ease, box-shadow .2s ease;
+      box-shadow: 0 10px 16px rgba(0,0,0,.25);
+      padding-top: 2.5rem; /* more space for buttons */
+    }
+    .card:hover{
+      transform: rotate(-.4deg) translateY(-2px);
+      box-shadow: 0 14px 24px rgba(0,0,0,.35);
+    }
+    .title{
+      font-weight:800;
+      margin:0 0 .15rem;
+      font-size:1.05rem;
+      line-height:1.15;
+    }
+    .sub{
+      font-size:.9rem;
+      opacity:.9;
+    }
+    .btns{
+      position:absolute;
+      top:6px;
+      right:6px;
+      display:flex; gap:6px;
+    }
+    .icon-btn{
+      all:unset;
+      width:28px; height:28px;
+      border-radius:50%;
+      display:grid; place-items:center;
+      background: var(--bb-yellow);
+      color: var(--bb-black);
+      font-size:16px;
+      cursor:pointer;
+      line-height:1;
+      border:2px solid #00000033;
+    }
+    .icon-btn.muted{
+      background:#e9ecf188;
+      color:#222;
+      border-color:#00000022;
+    }
+    .icon-btn.faved{
+      background: var(--bb-yellow);
+      color: var(--bb-black);
+      box-shadow: inset 0 0 0 2px #00000022;
+    }
+
+    .section-title{
+      display:flex; align-items:center; gap:.5rem;
+      margin-top:1.25rem;
+    }
+    .section-title .tag{
+      background: var(--bb-yellow);
+      color:var(--bb-blue);
+      font-family: 'Bebas Neue', Impact, sans-serif;
+      padding:.15rem .5rem;
+      border-radius:6px;
+      border:2px solid var(--bb-blue);
+      letter-spacing:.5px;
+    }
+
+    .note{
+      font-size:.9rem;
+      opacity:.9;
+      margin-top:.25rem;
+    }
+
+    /* Checkboxy divider */
+    .divider{
+      height:2px; background: linear-gradient(90deg, transparent, #ffd400aa, transparent);
+      margin:1rem 0;
+    }
+  </style>
+</head>
+
+<body>
+    <script>
+if (!document.cookie.split("; ").find(row => row.startsWith("bananoAccess=true"))) {
+    window.location.href = "unlock.html";
+}
+</script>
+
+
+  <div class="wrap">
+    <div class="logo">
+      <div class="ticket"> BANANO-FLIX </div>
+      <small>🍌 Be kind, rewind your tabs.</small>
+    </div>
+
+    <!-- OMDb Search Panel -->
+    <div class="panel">
+      <h3>Rent by Title (OMDb)</h3>
+      <form id="searchForm">
+        <div class="row">
+          <div>
+            <label for="mediaType">Media Type</label>
+            <select id="mediaType" name="mediaType" required>
+              <option value="movie">Movie</option>
+              <option value="series">Series</option>
+            </select>
+          </div>
+          <div>
+            <label for="title">Title</label>
+            <input type="text" name="title" id="title" placeholder="e.g., The Matrix" required />
+          </div>
+        </div>
+	
+	<div id="episodeFields" class="row" style="margin-top:.5rem;">
+          <div>
+            <label for="season">Season</label>
+            <input type="number" name="season" id="season" min="1" placeholder="S# (optional)"/>
+          </div>
+          <div>
+            <label for="episode">Episode</label>
+            <input type="number" name="episode" id="episode" min="1" placeholder="E# (optional)"/>
+          </div>
+        </div>
+
+        <button class="cta" type="submit" style="margin-top:.8rem;">🎟️ Rent Now!</button>
+        <div class="note">Searches OMDb, then opens a vidsrc link in a new tab.</div>
+      </form>
+    </div>
+
+    <!-- IMDb URL / ID Panel -->
+    <div class="panel">
+      <h3>Rent by IMDb Link (Manual)</h3>
+      <form id="imdbForm">
+        <label for="imdbUrl">Paste IMDb URL or ID</label>
+        <input type="text" id="imdbUrl" placeholder="https://www.imdb.com/title/tt0133093/ or tt0133093" required />
+        <button class="cta" type="submit" style="margin-top:.8rem;">🔗 Open via IMDb</button>
+        <div class="note">We’ll extract the IMDb ID and open <code>vidsrc.xyz/embed/ttXXXXXXX</code>. If possible, we’ll also pull the title from OMDb for your history.</div>
+      </form>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- History & Favorites -->
+    <div class="section-title">
+      <h3 style="margin:0;">Previously Rented</h3>
+      <span class="tag">History</span>
+    </div>
+    <div id="carousel" class="grid"></div>
+
+    <div class="section-title">
+      <h3 style="margin:0;">Banana Picks</h3>
+      <span class="tag">Favorites 🍌</span>
+    </div>
+    <div id="favCarousel" class="grid"></div>
+  </div>
+
+  <script>
+    // ===== Config =====
+    const API_KEY = "d510153b"; // Get yours: http://www.omdbapi.com/apikey.aspx
+
+    // ===== Elements =====
+    const mediaTypeSelect = document.getElementById("mediaType");
+    const episodeFields = document.getElementById("episodeFields");
+    const searchForm = document.getElementById("searchForm");
+    const imdbForm   = document.getElementById("imdbForm");
+
+    // ===== Helpers: Storage =====
+    const getHistory   = () => JSON.parse(localStorage.getItem("watchHistory") || "[]");
+    const saveHistory  = (list) => localStorage.setItem("watchHistory", JSON.stringify(list));
+    const getFavorites = () => JSON.parse(localStorage.getItem("favorites") || "[]");
+    const saveFavorites= (list) => localStorage.setItem("favorites", JSON.stringify(list));
+
+    // ===== UI Toggles =====
+    function toggleEpisodeFields(){
+      episodeFields.style.display = mediaTypeSelect.value === "series" ? "grid" : "none";
+    }
+    mediaTypeSelect.addEventListener("change", toggleEpisodeFields);
+    toggleEpisodeFields();
+
+    // ===== Rendering =====
+    function render(){
+      const history = getHistory();
+      const favs = getFavorites();
+      const carousel = document.getElementById("carousel");
+      const favCarousel = document.getElementById("favCarousel");
+      carousel.innerHTML = "";
+      favCarousel.innerHTML = "";
+
+      function card(item, idx, fromFavs=false){
+        const key = `${item.mediaType}:${item.title}`;
+        const isFav = favs.includes(key);
+
+        const el = document.createElement("div");
+        el.className = "card";
+        el.innerHTML = `
+          <div class="btns">
+            <button class="icon-btn banana ${isFav ? "faved": ""}" title="Favorite">🍌</button>
+            <button class="icon-btn muted del" title="Remove">✖</button>
+          </div>
+          <div class="title">${escapeHtml(item.title)}</div>
+          <div class="sub">${item.mediaType === "series" && item.season && item.episode ? `S${item.season} · E${item.episode}` : "Movie"}</div>
+        `;
+
+        // Open link
+        el.addEventListener("click", (e)=>{
+          // ignore clicks on buttons
+          if(e.target.closest(".icon-btn")) return;
+          window.open(item.vidsrcUrl, "_blank");
+        });
+
+        // Delete
+        el.querySelector(".del").addEventListener("click", (e)=>{
+          e.stopPropagation();
+          if (fromFavs){
+            saveFavorites(favs.filter(f => f !== key));
+          } else {
+            const h = getHistory();
+            h.splice(idx,1);
+            saveHistory(h);
+          }
+          render();
+        });
+
+        // Favorite toggle
+        el.querySelector(".banana").addEventListener("click", (e)=>{
+          e.stopPropagation();
+          let nf = getFavorites();
+          if (isFav) nf = nf.filter(f => f !== key);
+          else nf.unshift(key);
+          saveFavorites(nf);
+          render();
+        });
+
+        return el;
+      }
+
+      history.forEach((item, idx)=> carousel.appendChild(card(item, idx, false)));
+
+      favs.forEach((key)=>{
+        const [type, title] = key.split(":");
+        const match = history.find(h => h.title === title && h.mediaType === type);
+        if (match) favCarousel.appendChild(card(match, -1, true));
+      });
+    }
+
+    // ===== OMDb Search by Title =====
+    async function omdbByTitle(title, mediaType, season, episode){
+      const url = `https://www.omdbapi.com/?apikey=${API_KEY}&t=${encodeURIComponent(title)}&type=${mediaType}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.Response === "False") {
+        alert("Not found via OMDb.");
+        return null;
+      }
+      const imdbId = data.imdbID;
+      const vidsrcUrl = makeVidsrcUrl(imdbId, mediaType, season, episode);
+      return { title: data.Title, mediaType, season, episode, vidsrcUrl };
+    }
+
+    // ===== OMDb Search by IMDb ID (for manual URL form) =====
+    async function omdbById(imdbId){
+      try{
+        const res = await fetch(`https://www.omdbapi.com/?apikey=${API_KEY}&i=${imdbId}`);
+        const data = await res.json();
+        if (data.Response === "False") return null;
+        const mediaType = data.Type === "series" ? "series" : "movie";
+        return { title: data.Title, mediaType };
+      } catch {
+        return null;
+      }
+    }
+
+    // ===== Utils =====
+    function makeVidsrcUrl(imdbId, mediaType, season, episode){
+      const base = `https://vidsrc.xyz/embed/${imdbId}`;
+      if (mediaType === "series" && season && episode) return `${base}/${season}/${episode}`;
+      return base;
+    }
+
+    function addToHistory(entry){
+      let h = getHistory().filter(x => !(x.title === entry.title && x.mediaType === entry.mediaType));
+      h.unshift(entry);
+      h = h.slice(0, 18);
+      saveHistory(h);
+      render();
+    }
+
+    function extractImdbId(input){
+      const m = String(input).trim().match(/tt\d{7,8}/i);
+      return m ? m[0] : null;
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // ===== Form handlers =====
+    searchForm.addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const mediaType = searchForm.mediaType.value;
+      const title = searchForm.title.value.trim();
+      const season = searchForm.season.value || null;
+      const episode = searchForm.episode.value || null;
+
+      const result = await omdbByTitle(title, mediaType, season, episode);
+      if (!result) return;
+
+      addToHistory(result);
+      window.open(result.vidsrcUrl, "_blank");
+    });
+
+    imdbForm.addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const raw = document.getElementById("imdbUrl").value;
+      const imdbId = extractImdbId(raw);
+      if (!imdbId){
+        alert("Please paste a valid IMDb URL or ID like tt1234567.");
+        return;
+      }
+
+      const vidsrcUrl = makeVidsrcUrl(imdbId, "movie", null, null);
+
+      // Try to enrich with OMDb for a nice title/type; fallback to ID
+      let title = imdbId, mediaType = "movie";
+      const info = await omdbById(imdbId);
+      if (info){
+        title = info.title || title;
+        mediaType = info.mediaType || mediaType;
+      }
+
+      addToHistory({ title, mediaType, season:null, episode:null, vidsrcUrl });
+      window.open(vidsrcUrl, "_blank");
+    });
+
+    // ===== Init =====
+    render();
+  </script>
+</body>
+</html>
